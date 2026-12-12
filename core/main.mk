@@ -1954,6 +1954,8 @@ _config_2_json := \
   $(file >$(_CONFIG_2_JSON),$(json_contents))
 
 # Update soong_api.zip with make-modules.json, config-*.json only if contents changed
+# Keep $(_CONFIG_1_JSON) on disk so soong_api.mk's cmp -s preserves its mtime
+# across incremental builds; soong_build records config-1.json as an input dep.
 _SOONG_API_DIR := $(SOONG_OUT_DIR)/soong_api/$(TARGET_PRODUCT)
 _SOONG_API_ZIP := $(_SOONG_API_DIR)/soong_api.zip
 _SOONG_API_TMP_DIR := $(_SOONG_API_DIR)/tmp
