@@ -1413,7 +1413,10 @@ function riseupload() {
 function riseup() {
     local device="$1"
     local build_type="$2"
-    source ${ANDROID_BUILD_TOP}/vendor/lineage/vars/aosp_target_release
+    # Use the release of this platform (cp4a on QPR2), read from build_id.mk
+    # like lunch does, instead of vendor/lineage/vars/aosp_target_release,
+    # which can still name the release of an older platform.
+    local aosp_target_release=$(grep "BUILD_ID" "${ANDROID_BUILD_TOP}/build/make/core/build_id.mk" | tail -1 | cut -d '=' -f 2 | cut -d '.' -f 1 | tr '[:upper:]' '[:lower:]')
 
     if [ -z "$device" ]; then
         if [[ -n "$TARGET_PRODUCT" ]]; then
@@ -1773,6 +1776,7 @@ function sign_build() {
     echo "Creating RisingOS Revived JSON OTA..."
     $ANDROID_BUILD_TOP/vendor/rising/build/tools/createjson.sh "$target_device" "$OUT" "RisingOS_Revived-$rising_build_version-ota-signed.zip" "$rising_version" "$rising_codename" "$rising_package_type" "$rising_release_type"
     local json_file="${target_device}.json"
+    mkdir -p "vendor/official_devices/OTA/device/${rising_package_type}"
     cp -f "$OUT/$json_file" "vendor/official_devices/OTA/device/${rising_package_type}/$json_file"
     echo "RisingOS Revived JSON OTA created and copied."
 }
@@ -1817,6 +1821,7 @@ function sign_build_incremental() {
     echo "Creating RisingOS Revived JSON OTA entry for incremental OTA..."
     $ANDROID_BUILD_TOP/vendor/rising/build/tools/createjson.sh "$target_device" "$OUT" "RisingOS_Revived-$rising_build_version-incremental-ota-signed.zip" "$rising_version" "$rising_codename" "$rising_package_type" "$rising_release_type"
     local json_file="${rising_package_type}_${target_device}.json"
+    mkdir -p "vendor/risingOTA"
     cp -f "$OUT/$json_file" "vendor/risingOTA/$json_file"
     echo "RisingOS Revived JSON OTA created and copied."
 }
